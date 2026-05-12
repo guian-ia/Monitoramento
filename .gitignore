@@ -1,0 +1,53 @@
+# ── Ambiente e segredos ──────────────────────────────────────────────────────
+.env
+*.key
+*.pem
+*.crt
+*.p12
+jwt_secret.key
+security/jwt_secret.key
+
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+pip-wheel-metadata/
+
+# ── Modelos de IA (binários grandes) ─────────────────────────────────────────
+ai/models/
+*.pkl
+*.joblib
+*.h5
+*.pb
+*.onnx
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+logs/
+*.log
+
+# ── Docker ───────────────────────────────────────────────────────────────────
+docker-compose.override.yml
+
+# ── IDEs ─────────────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# ── Testes / cobertura ───────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ── Grafana (dados gerados em runtime) ───────────────────────────────────────
+grafana/data/
