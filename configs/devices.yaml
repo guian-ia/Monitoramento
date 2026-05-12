@@ -1,0 +1,59 @@
+unifi:
+  controller_host: "192.168.1.10"
+  controller_port: 8443
+  username: "admin"
+  password: "sua_senha_aqui"
+  site: "default"
+  verify_ssl: false
+
+switches:
+  - name: "SW-CORE-01"
+    ip: "192.168.1.101"
+    mac: "00:1a:2b:3c:4d:01"
+    model: "USW-48-PoE"
+    role: "core"
+    snmp_community: "public"
+    snmp_version: 2
+    poe_budget_watts: 660
+    location: "Rack-A1"
+
+  - name: "SW-CORE-02"
+    ip: "192.168.1.102"
+    mac: "00:1a:2b:3c:4d:02"
+    model: "USW-48-PoE"
+    role: "core"
+    snmp_community: "public"
+    snmp_version: 2
+    poe_budget_watts: 660
+    location: "Rack-A2"
+
+  - name: "SW-DIST-01"
+    ip: "192.168.1.111"
+    mac: "00:1a:2b:3c:4d:11"
+    model: "USW-48-PoE"
+    role: "distribution"
+    snmp_community: "public"
+    snmp_version: 2
+    poe_budget_watts: 660
+    location: "Rack-B1"
+
+  - name: "SW-ACC-01"
+    ip: "192.168.1.121"
+    mac: "00:1a:2b:3c:4d:21"
+    model: "USW-48-PoE"
+    role: "access"
+    snmp_community: "public"
+    snmp_version: 2
+    poe_budget_watts: 660
+    location: "Andar-1"
+
+ping_targets:
+  - host: "8.8.8.8"
+    name: "Google DNS"
+    critical: true
+  - host: "1.1.1.1"
+    name: "Cloudflare DNS"
+    critical: true
+  - host: "192.168.1.1"
+    name: "Gateway"
+    critical: true

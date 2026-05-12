@@ -1,0 +1,122 @@
+version: '3.8'
+
+services:
+
+  # ── InfluxDB 2.x — banco de séries temporais ──────────────────────────────
+  influxdb:
+    image: influxdb:2.7
+    container_name: noc-influxdb
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE:        setup
+      DOCKER_INFLUXDB_INIT_USERNAME:    admin
+      DOCKER_INFLUXDB_INIT_PASSWORD:    admin123456
+      DOCKER_INFLUXDB_INIT_ORG:         infra
+      DOCKER_INFLUXDB_INIT_BUCKET:      network_metrics
+      DOCKER_INFLUXDB_INIT_RETENTION:   30d
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: meu-token-influx-super-secreto
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+      - influxdb_config:/etc/influxdb2
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8086/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Grafana — dashboard visual ────────────────────────────────────────────
+  grafana:
+    image: grafana/grafana:10.2.0
+    container_name: noc-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER:     admin
+      GF_SECURITY_ADMIN_PASSWORD: admin123
+      GF_INSTALL_PLUGINS:         grafana-clock-panel,grafana-worldmap-panel
+      GF_FEATURE_TOGGLES_ENABLE:  publicDashboards
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      influxdb:
+        condition: service_healthy
+
+  # ── Elasticsearch — logs e eventos ───────────────────────────────────────
+  elasticsearch:
+    image: elasticsearch:8.11.0
+    container_name: noc-elasticsearch
+    restart: unless-stopped
+    environment:
+      discovery.type:          single-node
+      ES_JAVA_OPTS:            "-Xms512m -Xmx1g"
+      xpack.security.enabled:  "false"
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  # ── Kibana — visualização de logs ─────────────────────────────────────────
+  kibana:
+    image: kibana:8.11.0
+    container_name: noc-kibana
+    restart: unless-stopped
+    ports:
+      - "5601:5601"
+    environment:
+      ELASTICSEARCH_HOSTS: '["http://elasticsearch:9200"]'
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+  # ── NOC API — backend Python ──────────────────────────────────────────────
+  noc-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: noc-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      INFLUX_URL:              http://influxdb:8086
+      INFLUX_TOKEN:            meu-token-influx-super-secreto
+      INFLUX_ORG:              infra
+      INFLUX_BUCKET:           network_metrics
+      ELASTIC_URL:             http://elasticsearch:9200
+      COLLECTION_INTERVAL:     "30"
+      LOG_LEVEL:               INFO
+    volumes:
+      - ./logs:/app/logs
+      - ./ai/models:/app/ai/models
+    depends_on:
+      influxdb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+# ── Volumes persistentes ──────────────────────────────────────────────────────
+volumes:
+  influxdb_data:
+  influxdb_config:
+  grafana_data:
+  elasticsearch_data:
+
+# ── Rede interna isolada ──────────────────────────────────────────────────────
+networks:
+  default:
+    name: noc-network
+    driver: bridge

@@ -1,0 +1,35 @@
+# Coleta
+requests==2.31.0
+urllib3==2.0.7
+pysnmp==4.4.12
+pyyaml==6.0.1
+python-dotenv==1.0.0
+aiohttp==3.9.1
+asyncio-mqtt==0.16.2
+
+# Banco de Dados
+influxdb-client==1.38.0
+elasticsearch==8.11.0
+
+# IA / ML
+scikit-learn==1.3.2
+numpy==1.26.2
+pandas==2.1.4
+joblib==1.3.2
+tensorflow==2.15.0
+prophet==1.1.5
+xgboost==2.0.3
+
+# API / Dashboard
+fastapi==0.104.1
+uvicorn==0.24.0
+websockets==12.0
+pydantic==2.5.2
+
+# Alertas
+python-telegram-bot==20.7
+
+# Utilitários
+loguru==0.7.2
+schedule==1.2.1
+icmplib==3.0.3

@@ -1,0 +1,44 @@
+temperature:
+  warning: 65
+  critical: 75
+  hysteresis: 3
+
+cpu:
+  warning: 70
+  critical: 90
+
+memory:
+  warning: 80
+  critical: 95
+
+poe:
+  warning_pct: 80
+  critical_pct: 95
+
+latency_ms:
+  warning: 50
+  critical: 150
+
+packet_loss_pct:
+  warning: 1.0
+  critical: 5.0
+
+bandwidth_utilization_pct:
+  warning: 75
+  critical: 90
+
+crc_errors_per_min:
+  warning: 50
+  critical: 200
+
+ai:
+  anomaly_contamination: 0.02
+  failure_risk_warning: 40
+  failure_risk_critical: 70
+  min_training_samples: 100
+  retrain_interval_hours: 24
+
+alerts:
+  cooldown_seconds: 300
+  escalation_after_minutes: 15
+  max_repeat: 3
